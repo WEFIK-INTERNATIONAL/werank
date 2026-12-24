@@ -98,3 +98,49 @@ who commissioned it. No client name, domain or email in any outbound request.
 them is lying to its user.
 
 **Consequence:** `CheckResult.inconclusive`. A check setting it returns no findings.
+
+---
+
+## ADR-0009 — Immutability means history cannot be rewritten, not that data cannot be withdrawn
+**Status:** accepted. **Supersedes nothing; clarifies ADR-0005.**
+
+Enforcing ADR-0005 as "no delete, ever" had a consequence that only appeared when it was tried
+against a real database: deleting a project cascades to its runs, so the append-only trigger
+refused the cascade and **an account could not delete its own project.** That is unacceptable
+both as a product and as a position on somebody's own data.
+
+The distinction that matters is between editing the record and withdrawing it. Changing a run,
+or deleting one run out of a series, alters what the record says happened while leaving the
+rest standing — that is rewriting history, and it is refused. Deleting a whole project removes
+the dataset; nothing is left to be misread.
+
+**Consequence:** `UPDATE` on `run`, `retrieved_page` and `citation` is always refused, as is a
+direct `DELETE`. A `DELETE` cascading from the parent project is allowed, distinguished by
+`pg_trigger_depth()`, which is 1 for a statement the caller issued and 2 or more for a
+foreign-key cascade.
+
+---
+
+## ADR-0010 — Refusals are loud
+**Status:** accepted.
+
+Row-level security enforces immutability by making rows invisible to an `UPDATE`, which reports
+`UPDATE 0` — success, nothing changed. Application code reading that as success is how a
+tampering attempt becomes a silent no-op nobody investigates.
+
+**Consequence:** `UPDATE` and `DELETE` privileges are revoked on the append-only tables so the
+database raises a permission error. The policies and the trigger stay as defence in depth. This
+is the database-level form of the house rule against silent fallbacks.
+
+---
+
+## ADR-0011 — Identity comes from the request, not from a session setting
+**Status:** accepted.
+
+`werank.current_account()` reads the `sub` claim of `request.jwt.claims`, which Supabase sets
+per request from a verified token. A session setting is accepted only for roles that are not
+client-facing, so a client cannot choose whose rows it reads by setting a variable.
+
+A malformed or absent subject yields null, and every policy requires a match, so the failure
+direction is denial. An unparseable token must not become a 500, and must certainly not become
+access.

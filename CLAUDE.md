@@ -11,16 +11,18 @@ assistant retrieved and then *dropped*.
 
 ## State of the code
 
-**Two packages are built and passing: 211 tests.**
+**Three packages are built and passing: 226 tests.**
 
 - `packages/readiness` — crawler-readiness checker, 111 tests. Run against both WEFIK sites;
   zero blockers. Baselines in `docs/baseline/`.
 - `packages/gsc` — Search Console content-gap finder, 100 tests. Run against `wefik.in` with a
   **synthetic** export; no real export has ever been through it.
+- `packages/store` — Postgres schema, 18 tests against a real database. The tests **skip**
+  without `WERANK_TEST_DATABASE_URL`; they do not pass.
 
 ```bash
 npm install
-npm test                                    # 211 tests
+npm test                                    # 226 tests (store skips without a database)
 npm run typecheck
 npx tsx packages/readiness/src/cli.ts wefik.in            # readiness
 npx tsx packages/gsc/src/cli.ts export.csv wefik.in       # content gaps
@@ -69,6 +71,18 @@ The readiness CLI exits 1 when it finds a blocker, so it can gate CI.
 - **Query grouping is near-duplicates only.** Do not lower `OVERLAP_THRESHOLD` in
   `cluster.ts` to get more grouping — at 0.6 it merged "shopify developer kolkata" with "react
   developer kolkata". See T4a in `docs/TASKS.md`.
+- **Row-level security is `FORCE`d, not merely enabled.** Without `FORCE` the role that owns
+  the tables — the one migrations run as — reads every account's rows.
+- **`UPDATE` and `DELETE` are revoked on `run`, `retrieved_page` and `citation`.** Policies
+  alone make a forbidden update return `UPDATE 0`, which reads as success. See ADR-0010.
+- **`retrieved_not_cited` sets `security_invoker = true`.** A view otherwise runs as its owner
+  and reads past row-level security.
+- **`citation`'s foreign key is composite on `(run_id, id)`.** Foreign keys are not subject to
+  row-level security, so a plain reference let one account point at another's page row.
+- **Child tables find their owner through their parent, not a copied `account_id`.** One place
+  records the owner, so two copies cannot disagree.
+- **The store tests skip without a database.** Do not make them pass instead: a tenancy suite
+  that passes having run nothing reports safety it never checked.
 
 ## Product boundaries — refuse these even if asked
 

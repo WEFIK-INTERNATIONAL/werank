@@ -100,15 +100,42 @@ rather than a coding one.
 
 ---
 
-## T5 — Project and run model
-**Depends on:** T1. **Size:** medium. **Implements:** PRD stories S3–S5 foundation.
-**Decisions:** ADR-0004, ADR-0005.
+## T5 — Project and run model *(done)*
 
-- [ ] Schema: project, prompt, run, retrieved page, citation, action.
-- [ ] Runs immutable, carrying their source method.
-- [ ] Postgres migrations with row-level security from the first migration, not retrofitted.
+`packages/store`, 18 tests against a real Postgres 16. `npm --prefix packages/store run migrate`.
 
-**Acceptance:** a run can be stored, read back identically, and cannot be mutated.
+- [x] Schema: project, prompt, run, retrieved_page, citation, action.
+- [x] Runs immutable, carrying their source, which has no default.
+- [x] Row-level security from the first migration, enabled and `FORCE`d.
+- [x] A migration runner with a ledger, so migrations apply once.
+
+**Acceptance met and verified against a live database:** a run stores and reads back
+identically including its jsonb capture, and cannot be mutated.
+
+Four things found by running it rather than reasoning about it:
+
+- The append-only trigger **blocked a tenant from deleting their own project**, because the
+  delete cascades to runs. Resolved in ADR-0009.
+- Row-level security makes a forbidden `UPDATE` return `UPDATE 0` — success, nothing changed.
+  Privileges are now revoked so the refusal is a loud permission error. ADR-0010.
+- A view runs as its **owner** unless `security_invoker` is set, which would have read straight
+  past row-level security and shown every account's rows through `retrieved_not_cited`. Caught
+  before it went anywhere; there is now a test for it.
+- Review found that **foreign keys are not subject to row-level security**, so a citation could
+  reference another account's `retrieved_page` row. The key is now composite on `(run_id, id)`.
+  Reproduced, fixed, and covered by a test.
+
+A test asserts every table in the schema has row-level security enabled and forced, so a later
+migration that adds a table and forgets cannot pass quietly. Verified that it fails when a
+table lacks it.
+
+### T5a — A typed client for the schema *(not done)*
+**Size:** small. Needed by T6.
+
+`src/types.ts` has the row shapes; there is no code that reads or writes them. T6 needs insert
+and query functions, and they should be the only path to this schema, so the append-only rule
+is never worked around by a caller writing its own SQL.
+
 
 ---
 
