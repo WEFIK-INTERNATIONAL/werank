@@ -1,8 +1,8 @@
 WeRank — crawler readiness
 Site:    https://wefik.in
-Checked: 2026-12-24T07:20:59.765Z
+Checked: 2026-12-24T07:25:02.143Z
 
-0 blocker(s), 0 warning(s), 0 advisory item(s), 5 passing.
+0 blocker(s), 0 warning(s), 1 advisory item(s), 5 passing.
 
 No blockers: AI crawlers can reach and read this site.
 
@@ -14,12 +14,19 @@ No blockers: AI crawlers can reach and read this site.
    OK       A sitemap is published and valid
              https://www.wefik.in/sitemap.xml is a valid <urlset> listing 99 URLs.
 
-── page structure ──────────────────────────────────────────────
+── page structure (20 pages) ───────────────────────────────────
+   ADVICE   Heading levels skip a step
+             The heading sequence jumps, for example straight to an h3. This makes the page's structure harder to follow.
+             seen: https://www.wefik.in/contact
+             fix:  Use heading levels in order so the page has a clear outline.
+
    OK       The page has a title
-             "WEFIK — Web Design & Development Agency in Kolkata"
+             20 of 20 pages checked. The value varies by page.
+             seen: https://wefik.in/, https://www.wefik.in, https://www.wefik.in/careers
 
    OK       The page has structured data
-             Types declared: Organization, ImageObject, PostalAddress, Person, ContactPoint, OfferCatalog, Offer, Service, WebSite, LocalBusiness, ProfessionalService, City, State, Country, OpeningHoursSpecification, BreadcrumbList, ListItem.
+             20 of 20 pages checked. The value varies by page.
+             seen: https://wefik.in/, https://www.wefik.in, https://www.wefik.in/careers
 
 ── rendering ───────────────────────────────────────────────────
    OK       The content is in the HTML

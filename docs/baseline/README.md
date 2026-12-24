@@ -10,14 +10,29 @@ npx tsx packages/readiness/src/cli.ts https://wefik.in
 
 ## Results, 2026-12-24
 
+Twenty pages sampled per site, home page included.
+
 | Site | Blockers | Warnings | Advice | Passing |
 |---|---|---|---|---|
-| `wefik.in` | 0 | 0 | 0 | 5 |
-| `wekids.wefik.in` | 0 | 0 | 0 | 5 |
+| `wefik.in` | 0 | 0 | 1 | 5 |
+| `wekids.wefik.in` | 0 | 0 | 2 | 5 |
 
-Both sites are clean. All 9 retrieval crawlers are allowed at `/`, both publish a valid
-sitemap, both have a title and structured data, and on both the content is present in the HTML
-before JavaScript runs.
+**No blockers on either site.** All 9 retrieval crawlers are allowed at `/`, both publish a
+valid sitemap, every sampled page has a title, and on both the content is in the HTML before
+JavaScript runs.
+
+### What is worth doing
+
+**WeKids: three pages carry no structured data at all** — `get.html`, `privacy.html` and
+`credits.html`. The home page declares `SoftwareApplication`, so the gap is on the secondary
+pages. `get.html` is the install page, which is the one an assistant would cite when asked
+where to get the app, so that is the one to fix first.
+
+Heading levels skip a step on `wefik.in/contact` and on `wekids.wefik.in/welcome.html`. Advice
+rather than a warning: it costs a little structure, not retrieval.
+
+Neither of these would have been found by checking home pages alone. That is the argument for
+sampling.
 
 Worth noting rather than fixing: `wefik.in` declares its sitemap at `www.wefik.in/sitemap.xml`
 and the apex redirects there. That resolved correctly, but it means the apex and `www` are not

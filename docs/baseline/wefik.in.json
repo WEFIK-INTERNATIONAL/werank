@@ -1,6 +1,6 @@
 {
   "site": "https://wefik.in",
-  "checkedAt": "2026-12-24T07:21:06.608Z",
+  "checkedAt": "2026-12-24T07:25:36.765Z",
   "results": [
     {
       "check": "robots.txt",
@@ -25,19 +25,29 @@
       ]
     },
     {
-      "check": "page structure",
+      "check": "page structure (20 pages)",
       "findings": [
+        {
+          "code": "page.heading-jumps",
+          "severity": "advice",
+          "title": "Heading levels skip a step",
+          "detail": "The heading sequence jumps, for example straight to an h3. This makes the page's structure harder to follow.",
+          "evidence": "https://www.wefik.in/contact",
+          "remedy": "Use heading levels in order so the page has a clear outline."
+        },
         {
           "code": "page.title",
           "severity": "pass",
           "title": "The page has a title",
-          "detail": "\"WEFIK — Web Design & Development Agency in Kolkata\""
+          "detail": "20 of 20 pages checked. The value varies by page.",
+          "evidence": "https://wefik.in/, https://www.wefik.in, https://www.wefik.in/careers"
         },
         {
           "code": "page.structured-data",
           "severity": "pass",
           "title": "The page has structured data",
-          "detail": "Types declared: Organization, ImageObject, PostalAddress, Person, ContactPoint, OfferCatalog, Offer, Service, WebSite, LocalBusiness, ProfessionalService, City, State, Country, OpeningHoursSpecification, BreadcrumbList, ListItem."
+          "detail": "20 of 20 pages checked. The value varies by page.",
+          "evidence": "https://wefik.in/, https://www.wefik.in, https://www.wefik.in/careers"
         }
       ]
     },
@@ -56,7 +66,7 @@
   "summary": {
     "blocker": 0,
     "warning": 0,
-    "advice": 0,
+    "advice": 1,
     "pass": 5
   },
   "inconclusiveChecks": []

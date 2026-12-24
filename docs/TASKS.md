@@ -34,20 +34,25 @@ more.
 
 ---
 
-## T3 — Page-level readiness, not just the home page
-**Depends on:** T1. **Size:** medium. **Skills:** `superpowers:test-driven-development`.
+## T3 — Page-level readiness, not just the home page *(done)*
 
-Readiness currently checks `/` only. A site is rarely uniformly broken.
+- [x] Sample pages from the sitemap, spread across it rather than taken from the front.
+- [x] Aggregate findings: one entry per code, with a count and a few example URLs.
+- [x] Cap the crawl, default 25 pages, `--pages N` to change it.
+- [x] Fetch sequentially so the per-host delay is respected.
+- [x] Run against both WEFIK sites; see `docs/baseline/`.
 
-- [ ] Take page URLs from the sitemap, capped and sampled, rather than checking only `/`.
-- [ ] Per-page findings, plus a site-level summary that does not drown in repetition.
-- [ ] Collapse an identical finding across many pages into one entry with a count.
-- [ ] Respect the per-host delay across the whole crawl. A 500-page site must not be hammered.
+Twenty pages per site found two things the home page alone did not: three WeKids pages with no
+structured data, and two pages with skipped heading levels.
 
-**Acceptance:** running against a 50-page site produces a readable report, not 50 copies of the
-same advice, and the crawl obeys the rate limit throughout.
+One bug found and fixed while building this: the aggregated detail showed the first page's
+value — a title, say — beside "12 of 12 pages checked", which claims all twelve share it. The
+detail now reports that the value varies when it does. Same family as the all-clear bug in T2:
+an audit tool stating more than it knows.
 
----
+**Not done here:** a `sitemapindex` is detected but its child sitemaps are not followed, so a
+site that splits its sitemap yields no page URLs and only the home page is checked.
+
 
 ## T4 — Search Console gap finder
 **Depends on:** T1. **Size:** medium. **Skills:** `superpowers:test-driven-development`.

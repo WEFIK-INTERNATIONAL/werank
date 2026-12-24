@@ -155,11 +155,17 @@ export const checkRobots = async (origin: string, fetcher: Fetcher): Promise<Rob
 
 /* ----------------------------------------------------------------- sitemap */
 
+export interface SitemapCheck {
+  readonly result: CheckResult;
+  /** Page URLs found, so the page checks can reuse them without refetching. */
+  readonly entries: readonly string[];
+}
+
 export const checkSitemap = async (
   origin: string,
   declaredSitemaps: readonly string[],
   fetcher: Fetcher,
-): Promise<CheckResult> => {
+): Promise<SitemapCheck> => {
   const findings: Finding[] = [];
   const candidates = declaredSitemaps.length > 0 ? declaredSitemaps : conventionalSitemapUrls(origin);
 
@@ -196,7 +202,7 @@ export const checkSitemap = async (
       remedy: "Publish a sitemap and make sure the URL in robots.txt matches where it actually lives.",
       evidence: `tried: ${tried.join(", ")}`,
     });
-    return { check: "sitemap", findings };
+    return { result: { check: "sitemap", findings }, entries: [] };
   }
 
   const parsed = parseSitemap(found.body);
@@ -209,7 +215,7 @@ export const checkSitemap = async (
       remedy: "Regenerate the sitemap. A sitemap that does not parse is ignored entirely.",
       evidence: found.url,
     });
-    return { check: "sitemap", findings };
+    return { result: { check: "sitemap", findings }, entries: [] };
   }
 
   const nonAbsolute = nonAbsoluteEntries(parsed.entries);
@@ -255,7 +261,10 @@ export const checkSitemap = async (
     );
   }
 
-  return { check: "sitemap", findings };
+  // A sitemapindex lists child sitemaps, not pages. Following them is T3's
+  // concern; for now only a urlset yields page URLs.
+  const entries = parsed.kind === "urlset" ? parsed.entries : [];
+  return { result: { check: "sitemap", findings }, entries };
 };
 
 /* --------------------------------------------------------------- structure */

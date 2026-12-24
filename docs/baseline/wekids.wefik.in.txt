@@ -1,8 +1,8 @@
 WeRank — crawler readiness
 Site:    https://wekids.wefik.in
-Checked: 2026-12-24T07:21:12.756Z
+Checked: 2026-12-24T07:25:12.432Z
 
-0 blocker(s), 0 warning(s), 0 advisory item(s), 5 passing.
+0 blocker(s), 0 warning(s), 2 advisory item(s), 5 passing.
 
 No blockers: AI crawlers can reach and read this site.
 
@@ -14,12 +14,24 @@ No blockers: AI crawlers can reach and read this site.
    OK       A sitemap is published and valid
              https://wekids.wefik.in/sitemap.xml is a valid <urlset> listing 5 URLs.
 
-── page structure ──────────────────────────────────────────────
+── page structure (5 pages) ────────────────────────────────────
+   ADVICE   The page has no structured data
+             3 of 5 pages checked. No JSON-LD was found. Structured data is how a page states plainly what it is, rather than leaving it to be inferred.
+             seen: https://wekids.wefik.in/get.html, https://wekids.wefik.in/privacy.html, https://wekids.wefik.in/credits.html
+             fix:  Add JSON-LD describing what this page is — an Organization, a LocalBusiness, a Product, an FAQPage, whichever fits.
+
+   ADVICE   Heading levels skip a step
+             The heading sequence jumps, for example straight to an h3. This makes the page's structure harder to follow.
+             seen: https://wekids.wefik.in/welcome.html
+             fix:  Use heading levels in order so the page has a clear outline.
+
    OK       The page has a title
-             "WeKids — Letters, Numbers & First Words"
+             5 of 5 pages checked. The value varies by page.
+             seen: https://wekids.wefik.in/, https://wekids.wefik.in/welcome.html, https://wekids.wefik.in/get.html
 
    OK       The page has structured data
-             Types declared: SoftwareApplication, PeopleAudience, Offer, Organization.
+             2 of 5 pages checked. Types declared: SoftwareApplication, PeopleAudience, Offer, Organization.
+             seen: https://wekids.wefik.in/, https://wekids.wefik.in/welcome.html
 
 ── rendering ───────────────────────────────────────────────────
    OK       The content is in the HTML

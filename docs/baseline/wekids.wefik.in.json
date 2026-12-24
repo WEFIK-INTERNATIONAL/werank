@@ -1,6 +1,6 @@
 {
   "site": "https://wekids.wefik.in",
-  "checkedAt": "2026-12-24T07:21:18.696Z",
+  "checkedAt": "2026-12-24T07:25:47.027Z",
   "results": [
     {
       "check": "robots.txt",
@@ -25,19 +25,37 @@
       ]
     },
     {
-      "check": "page structure",
+      "check": "page structure (5 pages)",
       "findings": [
+        {
+          "code": "page.no-structured-data",
+          "severity": "advice",
+          "title": "The page has no structured data",
+          "detail": "3 of 5 pages checked. No JSON-LD was found. Structured data is how a page states plainly what it is, rather than leaving it to be inferred.",
+          "evidence": "https://wekids.wefik.in/get.html, https://wekids.wefik.in/privacy.html, https://wekids.wefik.in/credits.html",
+          "remedy": "Add JSON-LD describing what this page is — an Organization, a LocalBusiness, a Product, an FAQPage, whichever fits."
+        },
+        {
+          "code": "page.heading-jumps",
+          "severity": "advice",
+          "title": "Heading levels skip a step",
+          "detail": "The heading sequence jumps, for example straight to an h3. This makes the page's structure harder to follow.",
+          "evidence": "https://wekids.wefik.in/welcome.html",
+          "remedy": "Use heading levels in order so the page has a clear outline."
+        },
         {
           "code": "page.title",
           "severity": "pass",
           "title": "The page has a title",
-          "detail": "\"WeKids — Letters, Numbers & First Words\""
+          "detail": "5 of 5 pages checked. The value varies by page.",
+          "evidence": "https://wekids.wefik.in/, https://wekids.wefik.in/welcome.html, https://wekids.wefik.in/get.html"
         },
         {
           "code": "page.structured-data",
           "severity": "pass",
           "title": "The page has structured data",
-          "detail": "Types declared: SoftwareApplication, PeopleAudience, Offer, Organization."
+          "detail": "2 of 5 pages checked. Types declared: SoftwareApplication, PeopleAudience, Offer, Organization.",
+          "evidence": "https://wekids.wefik.in/, https://wekids.wefik.in/welcome.html"
         }
       ]
     },
@@ -56,7 +74,7 @@
   "summary": {
     "blocker": 0,
     "warning": 0,
-    "advice": 0,
+    "advice": 2,
     "pass": 5
   },
   "inconclusiveChecks": []

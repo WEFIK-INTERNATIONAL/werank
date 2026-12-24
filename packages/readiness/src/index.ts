@@ -7,5 +7,6 @@ export * from "./structure.js";
 export * from "./render.js";
 export * from "./fetcher.js";
 export * from "./checks.js";
+export * from "./pages.js";
 export * from "./report.js";
 export { runReadiness, type ReadinessOptions } from "./run.js";
