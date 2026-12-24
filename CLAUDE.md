@@ -11,21 +11,24 @@ assistant retrieved and then *dropped*.
 
 ## State of the code
 
-**Three packages are built and passing: 226 tests.**
+**Four packages are built and passing: 284 tests.**
 
 - `packages/readiness` — crawler-readiness checker, 111 tests. Run against both WEFIK sites;
   zero blockers. Baselines in `docs/baseline/`.
 - `packages/gsc` — Search Console content-gap finder, 100 tests. Run against `wefik.in` with a
   **synthetic** export; no real export has ever been through it.
-- `packages/store` — Postgres schema, 18 tests against a real database. The tests **skip**
-  without `WERANK_TEST_DATABASE_URL`; they do not pass.
+- `packages/store` — Postgres schema and the typed client, 32 tests against a real database.
+  The tests **skip** without `WERANK_TEST_DATABASE_URL`; they do not pass.
+- `packages/teardown` — manual capture import and answer teardown, 41 tests. Run end to end
+  against Postgres; only ever with **invented** captures, never a real session.
 
 ```bash
 npm install
-npm test                                    # 226 tests (store skips without a database)
+npm test                                    # 284 tests (store and teardown skip without a database)
 npm run typecheck
 npx tsx packages/readiness/src/cli.ts wefik.in            # readiness
 npx tsx packages/gsc/src/cli.ts export.csv wefik.in       # content gaps
+npx tsx packages/teardown/src/cli.ts capture.json --domain wefik.in
 ```
 
 The readiness CLI exits 1 when it finds a blocker, so it can gate CI.
@@ -83,6 +86,21 @@ The readiness CLI exits 1 when it finds a blocker, so it can gate CI.
   records the owner, so two copies cannot disagree.
 - **The store tests skip without a database.** Do not make them pass instead: a tenancy suite
   that passes having run nothing reports safety it never checked.
+- **`Store` drops to the app role inside every transaction.** Without it, a superuser
+  connection string turns row-level security off and every tenancy test passes for the wrong
+  reason. There is a test asserting the client is not a superuser; keep it.
+- **`Store` has no update method, and must not get one.** The append-only rule is part of the
+  API, not only the schema.
+- **`Store` uses `SET LOCAL`, inside a transaction.** Outside one it is silently ignored and
+  the work runs with no identity; as a session `SET` it would leak the account to the next
+  caller borrowing that pooled connection.
+- **There are no parsers for assistants' internal JSON, and adding one is not an improvement.**
+  Those shapes are undocumented and change without notice. A parser that guesses produces
+  evidence that looks real. See `docs/CAPTURE-FORMAT.md`.
+- **A cited URL absent from the retrieval set is flagged, not reconciled.** Inventing the
+  retrieval to make them agree would be fabricating evidence.
+- **The store test files clear only their own accounts.** They share one database; truncating
+  the schema made them race.
 
 ## Product boundaries — refuse these even if asked
 

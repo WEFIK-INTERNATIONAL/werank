@@ -129,27 +129,60 @@ A test asserts every table in the schema has row-level security enabled and forc
 migration that adds a table and forgets cannot pass quietly. Verified that it fails when a
 table lacks it.
 
-### T5a — A typed client for the schema *(not done)*
-**Size:** small. Needed by T6.
+### T5a — A typed client for the schema *(done)*
 
-`src/types.ts` has the row shapes; there is no code that reads or writes them. T6 needs insert
-and query functions, and they should be the only path to this schema, so the append-only rule
-is never worked around by a caller writing its own SQL.
+`packages/store/src/client.ts`. `Store` is the only supported path to the schema: one place a
+transaction is opened, one place the acting account is declared, one place to audit. It has no
+update method, so the append-only rule is a property of the API as well as the database.
+
+**A real hole found while testing it.** Every tenancy assertion passed at first — because the
+client connected as a superuser, and a superuser bypasses row-level security entirely. The
+queries succeed, the data comes back, and nothing says the boundary is gone. The client now
+drops to the app role inside each transaction, so tenancy does not depend on whoever wrote the
+connection string, and a test asserts it is not running as a superuser.
 
 
 ---
 
-## T6 — Answer teardown, manual import
-**Depends on:** T5. **Size:** medium. **Implements:** S3. **Decisions:** ADR-0003, ADR-0004.
+## T6 — Answer teardown, manual import *(done)*
 
-- [ ] Import a raw JSON capture, labelled **observed**.
-- [ ] Extract fan-out queries, retrieved URLs, cited URLs, answer text.
-- [ ] Derive retrieved-but-not-cited.
-- [ ] Reject an unparseable capture naming what was wrong. Never import partial data.
+`packages/teardown`, 41 tests. `npx tsx packages/teardown/src/cli.ts <capture.json> --domain <d>`.
 
-**Acceptance:** reproduces the manual browser method as a saved, re-readable artifact.
+- [x] Import a raw JSON capture, labelled **observed**.
+- [x] Extract fan-out queries, retrieved URLs, cited URLs, answer text.
+- [x] Derive retrieved-but-not-cited, in memory and through the database view.
+- [x] Reject an unparseable capture naming every problem at once, with the path to each.
+- [x] Classify our own pages against competitors', and give a verdict.
+- [x] Run end to end: a capture validated, stored in Postgres, and read back.
 
-**Do not** automate the capture by driving a browser against an assistant. See ADR-0003.
+**No parsers for particular assistants' internal JSON, deliberately.** Those shapes are
+undocumented, differ between accounts and change without notice. A parser written for a shape
+nobody here has seen would be guessing, and a parser that guesses produces evidence that looks
+real. An unknown shape is refused with instructions. See `docs/CAPTURE-FORMAT.md`.
+
+The teardown gives one of three verdicts, because they call for different work. **Cited**: it
+worked. **Read and dropped**: the page was reachable and readable and still lost, so the content
+is the problem, not the crawling. **Absent**: never retrieved, which is a discovery problem and
+belongs to the readiness checker.
+
+Two things worth keeping in mind about the import:
+
+- A cited URL that does not appear in `retrieved` is kept and flagged, not reconciled. Captures
+  often miss part of an exchange; inventing the missing retrieval would be fabricating evidence.
+- A capture with no retrieved pages and no citations is refused. Storing it would assert that an
+  assistant retrieved nothing, which is a claim rather than the absence of one.
+
+**Also fixed here:** the two store test files both truncated the schema in `beforeAll`, so they
+raced when vitest ran them in parallel and the suite failed about one run in three. Each now
+clears only its own accounts. A flaky tenancy test is worse than no tenancy test.
+
+### T6a — Verify against a real capture *(not done)*
+**Size:** small. **Blocked on:** somebody doing a real session.
+
+Everything has been exercised against invented captures. `docs/baseline/sample-capture-SYNTHETIC.json`
+is labelled synthetic for that reason. Do one real session against a WEFIK prompt, convert it to
+the envelope, import it, and see whether the envelope actually fits what a real capture contains.
+
 
 ---
 

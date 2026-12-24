@@ -1,0 +1,23 @@
+{
+  "werankCapture": 1,
+  "assistant": "chatgpt",
+  "capturedAt": "2026-12-24T10:00:00.000Z",
+  "prompt": "best web design agency in kolkata for a small business",
+  "answerText": "For a small business in Kolkata, a few agencies come up regularly. Pricing and turnaround vary, so ask for a scoped quote before committing.",
+  "fanoutQueries": [
+    "web design agency kolkata",
+    "affordable web design small business kolkata",
+    "kolkata web design company reviews"
+  ],
+  "retrieved": [
+    { "url": "https://wefik.in/", "position": 1 },
+    { "url": "https://www.wefik.in/expertise/web-design", "position": 2 },
+    { "url": "https://rival-one.example/web-design-kolkata", "position": 3 },
+    { "url": "https://directory.example/kolkata/web-design", "position": 4 },
+    { "url": "https://rival-two.example/pricing", "position": 5 }
+  ],
+  "cited": [
+    "https://rival-one.example/web-design-kolkata",
+    "https://directory.example/kolkata/web-design"
+  ]
+}

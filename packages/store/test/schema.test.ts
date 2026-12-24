@@ -73,11 +73,11 @@ describeDb("schema", () => {
     await client.query("do $$ begin if not exists (select 1 from pg_roles where rolname='werank_app') then create role werank_app nologin; end if; end $$;");
     await migrate(CONNECTION as string);
 
-    // Start from empty, so the suite can be run twice. TRUNCATE is used rather
-    // than DELETE because the append-only trigger refuses a direct delete of a
-    // run -- which is the behaviour under test, so the fixture must not depend
-    // on being able to undo it. This runs as the owning role, not as a tenant.
-    await asOwner("truncate werank.project cascade");
+    // Clear only this suite's accounts, so the suite can be run twice and does
+    // not fight another test file sharing the database. Deleting the project
+    // cascades, which the append-only trigger permits; a direct delete of a run
+    // would not be, and that is the behaviour under test.
+    await asOwner(`delete from werank.project where account_id in ('${ACCOUNT_A}', '${ACCOUNT_B}')`);
 
     await as(ACCOUNT_A, `insert into werank.project (id, account_id, name, domain)
       values ('aaaaaaaa-0000-0000-0000-00000000000a', $1, 'WEFIK', 'wefik.in')`, [ACCOUNT_A]);

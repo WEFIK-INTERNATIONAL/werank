@@ -67,3 +67,20 @@ Replace it with a real export — Search Console, Performance, Queries tab, Expo
 ```bash
 npx tsx packages/gsc/src/cli.ts your-export.csv wefik.in
 ```
+
+
+## Answer teardown
+
+`sample-capture-SYNTHETIC.json` is an **invented** capture in the envelope from
+`../CAPTURE-FORMAT.md`. Nobody has run a real session through this yet; the prompt, the URLs
+and the fan-out queries were written to exercise the code, and no conclusion should be drawn
+from them.
+
+```bash
+npx tsx packages/teardown/src/cli.ts docs/baseline/sample-capture-SYNTHETIC.json --domain wefik.in
+```
+
+It reports **read and dropped**: both WEFIK pages were retrieved, neither was cited, and a
+competitor and a directory were cited instead. That is the shape of finding the product exists
+to surface — but on invented data, so it demonstrates the tool rather than telling you anything
+about `wefik.in`.
