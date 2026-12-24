@@ -51,3 +51,19 @@ requests to third-party subresources — Google Tag Manager and the Sanity CDN �
 Those are scripts and images rather than body text, so the comparison is still meaningful, but
 **the rendered word counts are a floor rather than an exact figure.** Re-run from an
 unrestricted network before quoting these numbers to anyone.
+
+
+## Content gaps
+
+`gap-wefik.in.md` is the output of `packages/gsc` against `wefik.in`, reading all 100 pages.
+
+**The export behind it is synthetic.** `sample-export-SYNTHETIC.csv` is twenty invented
+queries with invented impressions, written to exercise the tool. The numbers in that file are
+not real Search Console data and no decision should rest on them. It exists so the CLI can be
+run without waiting for a real export, and as a fixture for the column parser.
+
+Replace it with a real export — Search Console, Performance, Queries tab, Export — and run:
+
+```bash
+npx tsx packages/gsc/src/cli.ts your-export.csv wefik.in
+```

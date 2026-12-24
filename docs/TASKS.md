@@ -54,21 +54,49 @@ an audit tool stating more than it knows.
 site that splits its sitemap yields no page URLs and only the home page is checked.
 
 
-## T4 — Search Console gap finder
-**Depends on:** T1. **Size:** medium. **Skills:** `superpowers:test-driven-development`.
-**Implements:** PRD story S2.
+## T4 — Search Console gap finder *(done)*
 
-- [ ] `packages/gsc`: parse a Search Console performance CSV.
-- [ ] Tolerate the column variations real exports have; name what is missing rather than guessing.
-- [ ] Map queries to pages on the domain by fetching and matching, reusing `PoliteFetcher`.
-- [ ] Surface queries with impressions and no targeting page, ranked by impressions.
-- [ ] Cluster related queries.
-- [ ] Emit a brief per cluster.
+`packages/gsc`, 100 tests. `npx tsx packages/gsc/src/cli.ts <export.csv> <site>`.
 
-**Acceptance:** given a real export from a WEFIK site, produces a content plan we actually use.
+- [x] Parse a Search Console performance CSV, tolerating real column variations.
+- [x] Name the missing column rather than guessing which one holds impressions.
+- [x] Map queries to pages by fetching the site through `PoliteFetcher`.
+- [x] Surface queries with impressions and no targeting page, ranked by impressions.
+- [x] Group near-duplicate queries.
+- [x] Emit a brief per group.
+- [x] Treat the CSV as untrusted: row cap, no formula evaluation, no path traversal from a
+      query used as a filename.
 
-**Watch for:** a CSV is user-supplied input. Treat it as untrusted — no formula evaluation, no
-path traversal from a filename, and cap the row count.
+Run against `wefik.in` with a synthetic export — see `docs/baseline/gap-wefik.in.md`. **The
+acceptance criterion is not fully met:** it says "given a real export", and nobody has supplied
+one. Everything below the parser has only been exercised against invented queries. Get a real
+export before trusting the output.
+
+Three things found by running it rather than testing it:
+
+- A page's **URL slug** is a targeting signal and was being ignored, so
+  `/seo/paid-seo-management` was reported as a content gap. A slug is as deliberate a statement
+  of topic as a heading.
+- **Sampling pages is wrong for gap analysis.** A page that is not read cannot be matched, so
+  whatever it covers is reported as a gap — and the brief then asks a writer to duplicate a
+  page that already exists. Readiness checking can sample; this cannot. It now reads every page
+  by default, and says how many it skipped when capped.
+- Loosening the clustering threshold to get more grouping merged "shopify developer kolkata"
+  with "react developer kolkata" on the shared words "developer" and "kolkata". The threshold
+  went back up.
+
+### T4a — Topical clustering *(deferred, not attempted)*
+**Size:** medium. **Blocked on:** a decision about embeddings.
+
+Grouping is near-duplicates only — plural and word-order variants. Queries about one topic in
+different vocabulary stay separate, so the output is a ranked list more than a plan. Real
+topical grouping needs to know that Shopify and React are different things, which word overlap
+cannot say.
+
+Do not solve this by lowering `OVERLAP_THRESHOLD`. That trades a visible limitation for an
+invisible wrong answer. It needs embeddings, and that is a dependency and a cost decision
+rather than a coding one.
+
 
 ---
 

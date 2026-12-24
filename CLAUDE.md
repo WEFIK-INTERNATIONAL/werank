@@ -11,18 +11,22 @@ assistant retrieved and then *dropped*.
 
 ## State of the code
 
-**Milestone 1 is built and passing.** `packages/readiness` is a working crawler-readiness
-checker with 83 tests. It has a CLI and it runs.
+**Two packages are built and passing: 211 tests.**
+
+- `packages/readiness` — crawler-readiness checker, 111 tests. Run against both WEFIK sites;
+  zero blockers. Baselines in `docs/baseline/`.
+- `packages/gsc` — Search Console content-gap finder, 100 tests. Run against `wefik.in` with a
+  **synthetic** export; no real export has ever been through it.
 
 ```bash
 npm install
-npm test                                    # 83 tests
+npm test                                    # 211 tests
 npm run typecheck
-npx tsx packages/readiness/src/cli.ts wefik.in --no-render
-npx tsx packages/readiness/src/cli.ts wefik.in --json
+npx tsx packages/readiness/src/cli.ts wefik.in            # readiness
+npx tsx packages/gsc/src/cli.ts export.csv wefik.in       # content gaps
 ```
 
-The CLI exits 1 when it finds a blocker, so it can gate CI.
+The readiness CLI exits 1 when it finds a blocker, so it can gate CI.
 
 ### What is in packages/readiness
 
@@ -54,6 +58,17 @@ The CLI exits 1 when it finds a blocker, so it can gate CI.
   email. WeRank audits other people's sites; who asked is not their business.
 - **No score.** A single number invites arguing with the number instead of fixing the thing.
   Do not add one.
+- **The report refuses to give an all-clear when a check did not run.** It names the checks
+  that were inconclusive instead. This exists because the first live run printed "No blockers:
+  AI crawlers can reach and read this site" while both decisive checks had failed.
+- **A finding collapsed across pages says "the value varies by page" where it does.** Quoting
+  one page's title beside "12 of 12 pages checked" asserts all twelve share it.
+- **`packages/gsc` reads every page by default, and does not sample.** An unread page cannot be
+  matched, so whatever it covers is reported as a content gap. Readiness checking can sample;
+  gap analysis cannot.
+- **Query grouping is near-duplicates only.** Do not lower `OVERLAP_THRESHOLD` in
+  `cluster.ts` to get more grouping — at 0.6 it merged "shopify developer kolkata" with "react
+  developer kolkata". See T4a in `docs/TASKS.md`.
 
 ## Product boundaries — refuse these even if asked
 
