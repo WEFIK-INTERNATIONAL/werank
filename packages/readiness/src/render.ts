@@ -79,9 +79,40 @@ export interface RenderOptions {
   readonly timeoutMs?: number;
 }
 
+/**
+ * Load Playwright without making it a hard dependency.
+ *
+ * `import("playwright")` resolves only from node_modules on the import path.
+ * Playwright is frequently installed globally and exposed via NODE_PATH, which
+ * ESM resolution ignores and CommonJS resolution honours -- so a CJS require is
+ * what finds it in those environments. Still optional: a failure here surfaces
+ * as an inconclusive rendering check, never as a crash.
+ */
+const loadPlaywright = async (): Promise<PlaywrightModule> => {
+  try {
+    return (await import("playwright")) as unknown as PlaywrightModule;
+  } catch {
+    const { createRequire } = await import("node:module");
+    const require = createRequire(import.meta.url);
+    return require("playwright") as PlaywrightModule;
+  }
+};
+
+interface PlaywrightModule {
+  readonly chromium: {
+    launch(options?: { args?: string[] }): Promise<{
+      newPage(options?: { userAgent?: string }): Promise<{
+        goto(url: string, options?: { waitUntil?: string; timeout?: number }): Promise<unknown>;
+        content(): Promise<string>;
+      }>;
+      close(): Promise<void>;
+    }>;
+  };
+}
+
 /** Fetch a page with Chromium and return the HTML after scripts have run. */
 const renderWithChromium = async (url: string, timeoutMs: number): Promise<string> => {
-  const { chromium } = await import("playwright");
+  const { chromium } = await loadPlaywright();
   const browser = await chromium.launch({ args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage({ userAgent: "WeRankBot/0.1 (+https://wefik.in/werank)" });

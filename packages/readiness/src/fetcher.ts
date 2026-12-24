@@ -21,6 +21,13 @@ export const USER_AGENT = "WeRankBot/0.1 (+https://wefik.in/werank)";
 export const OUR_AGENT_TOKEN = "werankbot";
 
 export interface PoliteFetcherOptions {
+  /**
+   * Route requests through an HTTP proxy, e.g. a corporate egress proxy.
+   * Defaults to the HTTPS_PROXY environment variable. Node's global `fetch`
+   * ignores that variable, so without this a crawler behind a proxy fails with
+   * a bare "fetch failed" and no indication why.
+   */
+  readonly proxyUrl?: string | undefined;
   readonly minHostDelayMs?: number;
   readonly timeoutMs?: number;
   readonly maxBodyBytes?: number;
@@ -46,6 +53,8 @@ export class PoliteFetcher implements Fetcher {
   readonly #transport: typeof fetch;
   readonly #now: () => number;
   readonly #sleep: (ms: number) => Promise<void>;
+  readonly #proxyUrl: string | undefined;
+  #dispatcher: unknown;
 
   /** Serialises requests per host and records when the last one went out. */
   readonly #hostChain = new Map<string, Promise<void>>();
@@ -60,6 +69,26 @@ export class PoliteFetcher implements Fetcher {
     this.#transport = options.transport ?? globalThis.fetch;
     this.#now = options.now ?? Date.now;
     this.#sleep = options.sleep ?? defaultSleep;
+    this.#proxyUrl =
+      options.proxyUrl ?? process.env["HTTPS_PROXY"] ?? process.env["https_proxy"] ?? undefined;
+  }
+
+  /**
+   * A fetch that goes through the configured proxy.
+   *
+   * Node's global fetch ignores a `dispatcher` in its init, so routing through
+   * a proxy means using undici's own fetch. undici is imported dynamically, so
+   * a caller supplying its own transport -- every test does -- never needs it.
+   */
+  async #proxyFetch(): Promise<typeof fetch | undefined> {
+    if (this.#proxyUrl === undefined) return undefined;
+    if (this.#dispatcher === undefined) {
+      const { fetch: undiciFetch, ProxyAgent } = await import("undici");
+      const agent = new ProxyAgent(this.#proxyUrl);
+      this.#dispatcher = ((url: string, init?: RequestInit) =>
+        undiciFetch(url, { ...init, dispatcher: agent } as never)) as unknown as typeof fetch;
+    }
+    return this.#dispatcher as typeof fetch;
   }
 
   async get(url: string): Promise<FetchOutcome> {
@@ -127,7 +156,12 @@ export class PoliteFetcher implements Fetcher {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.#timeoutMs);
     try {
-      const response = await this.#transport(url, {
+      // Only the real transport is routed through a proxy; an injected one is
+      // the caller's business.
+      const transport =
+        this.#transport === globalThis.fetch ? ((await this.#proxyFetch()) ?? this.#transport) : this.#transport;
+
+      const response = await transport(url, {
         redirect: "follow",
         signal: controller.signal,
         headers: { "user-agent": USER_AGENT, accept: "*/*" },

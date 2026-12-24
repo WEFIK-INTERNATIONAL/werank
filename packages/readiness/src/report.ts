@@ -1,5 +1,5 @@
 /** Rendering a report for a person, and for a machine. */
-import type { ReadinessReport, Severity } from "./types.js";
+import type { CheckResult, ReadinessReport, Severity } from "./types.js";
 import { countBySeverity, SEVERITY_ORDER } from "./types.js";
 
 const LABEL: Readonly<Record<Severity, string>> = {
@@ -7,6 +7,41 @@ const LABEL: Readonly<Record<Severity, string>> = {
   warning: "WARNING",
   advice: "ADVICE ",
   pass: "OK     ",
+};
+
+const inconclusiveChecks = (results: readonly CheckResult[]): readonly string[] =>
+  results.filter((r) => r.inconclusive !== undefined).map((r) => r.check);
+
+/**
+ * The headline verdict.
+ *
+ * A check that could not run is not a check that passed. Giving the all-clear
+ * while the two checks that decide it were inconclusive is the exact failure
+ * ADR-0008 exists to prevent, and it is worse than reporting nothing: the
+ * reader stops looking.
+ */
+const verdict = (results: readonly CheckResult[]): readonly string[] => {
+  const counts = countBySeverity(results);
+  const unrun = inconclusiveChecks(results);
+  const lines: string[] = [];
+
+  if (unrun.length > 0) {
+    lines.push(
+      `${unrun.length} of ${results.length} checks could not be checked: ${unrun.join(", ")}.`,
+      "Nothing below is a clean bill of health until those have run.",
+    );
+    if (counts.blocker > 0) {
+      lines.push("", "Blockers stop AI crawlers reading the site. Fix these before anything else.");
+    }
+    return lines;
+  }
+
+  lines.push(
+    counts.blocker === 0
+      ? "No blockers: AI crawlers can reach and read this site."
+      : "Blockers stop AI crawlers reading the site. Fix these before anything else.",
+  );
+  return lines;
 };
 
 /**
@@ -25,13 +60,9 @@ export const toText = (report: ReadinessReport): string => {
     "",
     `${counts.blocker} blocker(s), ${counts.warning} warning(s), ${counts.advice} advisory item(s), ${counts.pass} passing.`,
     "",
+    ...verdict(report.results),
+    "",
   ];
-
-  if (counts.blocker === 0) {
-    lines.push("No blockers: AI crawlers can reach and read this site.", "");
-  } else {
-    lines.push("Blockers stop AI crawlers reading the site. Fix these before anything else.", "");
-  }
 
   for (const result of report.results) {
     lines.push(`── ${result.check} ${"─".repeat(Math.max(0, 60 - result.check.length))}`);
@@ -60,4 +91,12 @@ export const toText = (report: ReadinessReport): string => {
 };
 
 export const toJson = (report: ReadinessReport): string =>
-  JSON.stringify({ ...report, summary: countBySeverity(report.results) }, null, 2);
+  JSON.stringify(
+    {
+      ...report,
+      summary: countBySeverity(report.results),
+      inconclusiveChecks: inconclusiveChecks(report.results),
+    },
+    null,
+    2,
+  );

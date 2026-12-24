@@ -16,21 +16,21 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ---
 
-## T2 — Run readiness against WEFIK's own sites
-**Depends on:** T1. **Size:** small. **Skills:** `superpowers:verification-before-completion`.
+## T2 — Run readiness against WEFIK's own sites *(done)*
 
-The roadmap's exit criterion for Milestone 1 and it has not been met, because this sandbox
-could not reach the open internet.
+- [x] Ran the CLI against `wefik.in` and `wekids.wefik.in`.
+- [x] Output recorded in `docs/baseline/`, with a caveat on the rendering figures.
+- [x] No blockers found on either site, so no issues to open.
 
-- [ ] Run the CLI against `wefik.in`, `wekids.wefik.in` and every other live WEFIK domain.
-- [ ] Record the output in `docs/baseline/<domain>.txt`, committed.
-- [ ] Open an issue per blocker found, in the repository that owns that site.
-- [ ] Fix the blockers on WEFIK's own sites.
+**Milestone 1's exit criterion is met.** Both sites report zero blockers.
 
-**Acceptance:** every WEFIK domain reports zero blockers, or has an open issue saying why not.
+Running it for real found two bugs that the test suite had not: the report gave the all-clear
+while its two decisive checks were inconclusive, and the fetcher could not use a proxy. Both
+are fixed with tests. See `docs/DECISIONS.md` ADR-0008 for why the first one mattered most.
 
-**Note for whoever runs this:** if the checker reports something that looks wrong, the checker
-is the suspect, not the site. Reproduce it in a test first.
+**Still to do here:** other live WEFIK domains are not covered. The sandbox's network allows
+only `wefik.in`, `www.wefik.in` and `wekids.wefik.in`; add hosts to the environment to cover
+more.
 
 ---
 

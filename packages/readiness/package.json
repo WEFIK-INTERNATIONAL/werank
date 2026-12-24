@@ -10,5 +10,8 @@
     "test:watch": "vitest",
     "readiness": "tsx src/cli.ts"
   },
-  "dependencies": { "fast-xml-parser": "^4.5.0" }
+  "dependencies": {
+    "fast-xml-parser": "^4.5.0",
+    "undici": "^8.14.1"
+  }
 }

@@ -1,0 +1,63 @@
+{
+  "site": "https://wefik.in",
+  "checkedAt": "2026-12-24T07:21:06.608Z",
+  "results": [
+    {
+      "check": "robots.txt",
+      "findings": [
+        {
+          "code": "robots.retrieval-allowed",
+          "severity": "pass",
+          "title": "AI assistants can read your home page",
+          "detail": "All 9 retrieval crawlers checked are allowed at /."
+        }
+      ]
+    },
+    {
+      "check": "sitemap",
+      "findings": [
+        {
+          "code": "sitemap.found",
+          "severity": "pass",
+          "title": "A sitemap is published and valid",
+          "detail": "https://www.wefik.in/sitemap.xml is a valid <urlset> listing 99 URLs."
+        }
+      ]
+    },
+    {
+      "check": "page structure",
+      "findings": [
+        {
+          "code": "page.title",
+          "severity": "pass",
+          "title": "The page has a title",
+          "detail": "\"WEFIK — Web Design & Development Agency in Kolkata\""
+        },
+        {
+          "code": "page.structured-data",
+          "severity": "pass",
+          "title": "The page has structured data",
+          "detail": "Types declared: Organization, ImageObject, PostalAddress, Person, ContactPoint, OfferCatalog, Offer, Service, WebSite, LocalBusiness, ProfessionalService, City, State, Country, OpeningHoursSpecification, BreadcrumbList, ListItem."
+        }
+      ]
+    },
+    {
+      "check": "rendering",
+      "findings": [
+        {
+          "code": "render.content-in-html",
+          "severity": "pass",
+          "title": "The content is in the HTML",
+          "detail": "1569 of 1569 words (100%) are present before any JavaScript runs."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "blocker": 0,
+    "warning": 0,
+    "advice": 0,
+    "pass": 5
+  },
+  "inconclusiveChecks": []
+}

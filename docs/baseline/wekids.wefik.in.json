@@ -1,0 +1,63 @@
+{
+  "site": "https://wekids.wefik.in",
+  "checkedAt": "2026-12-24T07:21:18.696Z",
+  "results": [
+    {
+      "check": "robots.txt",
+      "findings": [
+        {
+          "code": "robots.retrieval-allowed",
+          "severity": "pass",
+          "title": "AI assistants can read your home page",
+          "detail": "All 9 retrieval crawlers checked are allowed at /."
+        }
+      ]
+    },
+    {
+      "check": "sitemap",
+      "findings": [
+        {
+          "code": "sitemap.found",
+          "severity": "pass",
+          "title": "A sitemap is published and valid",
+          "detail": "https://wekids.wefik.in/sitemap.xml is a valid <urlset> listing 5 URLs."
+        }
+      ]
+    },
+    {
+      "check": "page structure",
+      "findings": [
+        {
+          "code": "page.title",
+          "severity": "pass",
+          "title": "The page has a title",
+          "detail": "\"WeKids — Letters, Numbers & First Words\""
+        },
+        {
+          "code": "page.structured-data",
+          "severity": "pass",
+          "title": "The page has structured data",
+          "detail": "Types declared: SoftwareApplication, PeopleAudience, Offer, Organization."
+        }
+      ]
+    },
+    {
+      "check": "rendering",
+      "findings": [
+        {
+          "code": "render.content-in-html",
+          "severity": "pass",
+          "title": "The content is in the HTML",
+          "detail": "566 of 918 words (62%) are present before any JavaScript runs."
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "blocker": 0,
+    "warning": 0,
+    "advice": 0,
+    "pass": 5
+  },
+  "inconclusiveChecks": []
+}
