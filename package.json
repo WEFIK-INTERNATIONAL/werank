@@ -1,0 +1,31 @@
+{
+  "name": "werank",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WeRank — AI-search visibility: get retrieved, cited and recommended by AI search. A WEFIK product.",
+  "author": "WEFIK",
+  "license": "UNLICENSED",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/WEFIK-INTERNATIONAL/werank.git"
+  },
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm --workspaces --if-present run build",
+    "typecheck": "npm --workspaces --if-present run typecheck",
+    "test": "npm --workspaces --if-present run test",
+    "readiness": "npm --prefix packages/readiness run readiness --"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.23.16",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
